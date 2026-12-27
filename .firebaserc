@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "flash-cirrus-vskhn",
+    "production": "flash-cirrus-vskhn"
+  }
+}

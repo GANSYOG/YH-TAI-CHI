@@ -1,0 +1,183 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection movements (ID: ^[a-z0-9-]+$) -> server-managed curriculum catalog (Admin SDK writes only).
+// - Collection user_profiles (ID: {userId}) -> fields: uid (string, immutable), displayName (string <= 80),
+//   email (string <= 160, immutable), photoURL (string <= 500), role ('member'|'admin', immutable, create='member'),
+//   selectedGoal (enum), language ('en'|'hi'|'hinglish'), themeMode ('ivory'|'charcoal'),
+//   studioTheme ('jade_courtyard'|'golden_dusk'|'midnight_bamboo'), onboardingCompleted (bool),
+//   favoriteMovementIds (list <= 40), activeChallengeIds (list <= 10), unlockedRewards (list <= 20, server-managed),
+//   leaderboardOptIn (bool, server-managed), totalXp (int >= 0, server-managed),
+//   totalPracticeSeconds (int >= 0, server-managed), completedSessions (int >= 0, server-managed),
+//   currentStreak (int >= 0, server-managed), longestStreak (int >= 0, server-managed),
+//   lastPracticeDate (string <= 16, server-managed), updatedAt (string <= 40).
+// - Collection practice_sessions (ID: auto) -> immutable server-verified practice logs (Admin SDK writes only).
+// - Collection movement_mastery (ID: {uid}_{movementId}) -> server-computed per-movement mastery (Admin SDK writes only).
+// - Collection leaderboard (ID: {userId}) -> PII-free server-verified community standing (Admin SDK writes only).
+//
+// Access Matrix:
+// - movements -> get/list: authenticated users; create/update/delete: denied (Admin SDK only).
+// - user_profiles -> get: owner only; list: denied (contains PII email); create: owner with role='member',
+//   zeroed stats, verified email, empty lastPracticeDate, default unlockedRewards, leaderboardOptIn=false;
+//   update: owner for preference fields only (uid, role, email, and all verified stats/rewards/leaderboardOptIn immutable);
+//   delete: denied.
+// - practice_sessions -> get/list: owner only (ownerId == auth.uid); create/update/delete: denied (Admin SDK only).
+// - movement_mastery -> get/list: owner only (ownerId == auth.uid); create/update/delete: denied (Admin SDK only).
+// - leaderboard -> get: owner or authenticated when optedIn == true; list: authenticated when optedIn == true;
+//   create/update/delete: denied (Admin SDK only).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidDateKey(val) {
+      return val is string && val.size() <= 16 && (val == '' || val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'));
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'role',
+          'selectedGoal',
+          'language',
+          'themeMode',
+          'studioTheme',
+          'onboardingCompleted',
+          'favoriteMovementIds',
+          'activeChallengeIds',
+          'unlockedRewards',
+          'leaderboardOptIn',
+          'totalXp',
+          'totalPracticeSeconds',
+          'completedSessions',
+          'currentStreak',
+          'longestStreak',
+          'lastPracticeDate',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'role',
+          'selectedGoal',
+          'language',
+          'themeMode',
+          'studioTheme',
+          'onboardingCompleted',
+          'favoriteMovementIds',
+          'activeChallengeIds',
+          'unlockedRewards',
+          'leaderboardOptIn',
+          'totalXp',
+          'totalPracticeSeconds',
+          'completedSessions',
+          'currentStreak',
+          'longestStreak',
+          'lastPracticeDate',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128
+        && data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() <= 160
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.role in ['member', 'admin']
+        && data.selectedGoal in [
+          'improve_balance',
+          'improve_flexibility',
+          'build_coordination',
+          'relax_stress',
+          'daily_discipline',
+          'learn_yang24'
+        ]
+        && data.language in ['en', 'hi', 'hinglish']
+        && data.themeMode in ['ivory', 'charcoal']
+        && data.studioTheme in ['jade_courtyard', 'golden_dusk', 'midnight_bamboo']
+        && data.onboardingCompleted is bool
+        && data.favoriteMovementIds is list && data.favoriteMovementIds.size() <= 40
+        && data.activeChallengeIds is list && data.activeChallengeIds.size() <= 10
+        && data.unlockedRewards is list && data.unlockedRewards.size() <= 20
+        && data.leaderboardOptIn is bool
+        && data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 1000000
+        && data.totalPracticeSeconds is int && data.totalPracticeSeconds >= 0 && data.totalPracticeSeconds <= 50000000
+        && data.completedSessions is int && data.completedSessions >= 0 && data.completedSessions <= 100000
+        && data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 3650
+        && data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 3650
+        && isValidDateKey(data.lastPracticeDate)
+        && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 40;
+    }
+
+    match /movements/{movementId} {
+      allow get, list: if isAuthenticated();
+      allow create, update, delete: if false;
+    }
+
+    match /user_profiles/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidUserProfile(request.resource.data)
+        && request.resource.data.uid == userId
+        && request.resource.data.role == 'member'
+        && (request.resource.data.email == '' || (request.auth.token.email_verified == true && request.resource.data.email == request.auth.token.email))
+        && request.resource.data.totalXp == 0
+        && request.resource.data.totalPracticeSeconds == 0
+        && request.resource.data.completedSessions == 0
+        && request.resource.data.currentStreak == 0
+        && request.resource.data.longestStreak == 0
+        && request.resource.data.lastPracticeDate == ''
+        && request.resource.data.unlockedRewards == ['theme-jade-courtyard']
+        && request.resource.data.leaderboardOptIn == false;
+      allow update: if isOwner(userId)
+        && isValidUserProfile(request.resource.data)
+        && areImmutableFieldsUnchanged([
+          'uid',
+          'role',
+          'email',
+          'totalXp',
+          'totalPracticeSeconds',
+          'completedSessions',
+          'currentStreak',
+          'longestStreak',
+          'lastPracticeDate',
+          'unlockedRewards',
+          'leaderboardOptIn'
+        ]);
+      allow delete: if false;
+    }
+
+    match /practice_sessions/{sessionId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    match /movement_mastery/{masteryId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isOwner(userId) || (isAuthenticated() && resource != null && resource.data.optedIn == true);
+      allow list: if isAuthenticated() && resource.data.optedIn == true;
+      allow create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

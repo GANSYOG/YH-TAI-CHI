@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "Movement": {
+      "title": "Tai Chi Movement",
+      "description": "A structured Tai Chi movement lesson with skeletal animation metadata, instructions, breathing cues, and difficulty.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "sequenceNumber": { "type": "integer" },
+        "name": { "type": "string", "maxLength": 140 },
+        "chineseName": { "type": "string", "maxLength": 60 },
+        "pinyin": { "type": "string", "maxLength": 100 },
+        "track": { "type": "string", "maxLength": 32 },
+        "style": { "type": "string", "maxLength": 32 },
+        "difficulty": { "type": "string", "maxLength": 24 },
+        "durationSeconds": { "type": "integer" },
+        "recommendedReps": { "type": "integer" },
+        "summary": { "type": "string", "maxLength": 500 },
+        "steps": { "type": "array" },
+        "breathingCues": { "type": "array" },
+        "commonMistakes": { "type": "array" },
+        "benefits": { "type": "array" },
+        "weightShift": { "type": "string", "maxLength": 200 },
+        "directionFocus": { "type": "string", "maxLength": 200 },
+        "poseKey": { "type": "string", "maxLength": 64 },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "sequenceNumber", "name", "track", "difficulty", "durationSeconds", "recommendedReps", "poseKey", "published"]
+    },
+    "UserProfile": {
+      "title": "Practitioner Profile",
+      "description": "Persistent user preferences, goals, favorites, challenges, rewards, and verified practice summary.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 160 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "maxLength": 16 },
+        "selectedGoal": { "type": "string", "maxLength": 64 },
+        "language": { "type": "string", "maxLength": 16 },
+        "themeMode": { "type": "string", "maxLength": 16 },
+        "studioTheme": { "type": "string", "maxLength": 32 },
+        "onboardingCompleted": { "type": "boolean" },
+        "favoriteMovementIds": { "type": "array" },
+        "activeChallengeIds": { "type": "array" },
+        "unlockedRewards": { "type": "array" },
+        "leaderboardOptIn": { "type": "boolean" },
+        "totalXp": { "type": "integer" },
+        "totalPracticeSeconds": { "type": "integer" },
+        "completedSessions": { "type": "integer" },
+        "currentStreak": { "type": "integer" },
+        "longestStreak": { "type": "integer" },
+        "lastPracticeDate": { "type": "string", "maxLength": 16 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["uid", "displayName", "role", "selectedGoal", "language", "themeMode", "totalXp", "totalPracticeSeconds", "completedSessions", "currentStreak"]
+    },
+    "PracticeSession": {
+      "title": "Verified Practice Session",
+      "description": "A completed practice session used to compute verified XP, streaks, badges, and statistics.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "mode": { "type": "string", "maxLength": 24 },
+        "goal": { "type": "string", "maxLength": 64 },
+        "targetMinutes": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "movementIds": { "type": "array" },
+        "xpEarned": { "type": "integer" },
+        "dateKey": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "syncedFromOffline": { "type": "boolean" },
+        "completedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "mode", "durationSeconds", "movementIds", "xpEarned", "dateKey", "completedAt"]
+    },
+    "MovementMastery": {
+      "title": "Movement Mastery Record",
+      "description": "Tracks verified repetitions, practice duration, and mastery percentage for a specific movement.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "movementId": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "practiceCount": { "type": "integer" },
+        "totalSeconds": { "type": "integer" },
+        "masteryPercent": { "type": "integer" },
+        "lastPracticedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "movementId", "practiceCount", "totalSeconds", "masteryPercent", "lastPracticedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "Community Leaderboard Entry",
+      "description": "Optional public community standing for practitioners who opt into the leaderboard.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "levelTitle": { "type": "string", "maxLength": 48 },
+        "totalXp": { "type": "integer" },
+        "currentStreak": { "type": "integer" },
+        "completedSessions": { "type": "integer" },
+        "optedIn": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["ownerId", "displayName", "levelTitle", "totalXp", "currentStreak", "completedSessions", "optedIn", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/movements/{movementId}": {
+      "schema": "Movement",
+      "description": "Canonical Tai Chi curriculum movements managed via Admin CMS and read by all practitioners."
+    },
+    "/user_profiles/{userId}": {
+      "schema": "UserProfile",
+      "description": "Per-user practitioner profile, preferences, favorites, goals, and verified stats."
+    },
+    "/practice_sessions/{sessionId}": {
+      "schema": "PracticeSession",
+      "description": "Immutable verified practice session logs for calculating XP, streaks, challenges, and analytics."
+    },
+    "/movement_mastery/{masteryId}": {
+      "schema": "MovementMastery",
+      "description": "Per-user per-movement mastery progression keyed as {uid}_{movementId}."
+    },
+    "/leaderboard/{userId}": {
+      "schema": "LeaderboardEntry",
+      "description": "Opt-in community leaderboard entries visible to authenticated practitioners."
+    }
+  }
+}

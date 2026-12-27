@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+:root {
+  --jade-deep: #1B4332;
+  --jade-primary: #2D6A4F;
+  --jade-soft: #40916C;
+  --jade-mist: #D8E8DF;
+  --gold-accent: #C6A15B;
+  --gold-deep: #9A7837;
+  --ivory-bg: #F7F4EC;
+  --ivory-surface: #EFEAE0;
+  --ivory-card: #FCFBF7;
+  --charcoal-bg: #111916;
+  --charcoal-surface: #18231E;
+  --charcoal-elevated: #203029;
+  --ink-primary: #17231E;
+  --ink-muted: #52625B;
+  --border-light: rgba(27, 67, 50, 0.12);
+  --border-dark: rgba(198, 161, 91, 0.18);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--ivory-bg);
+  color: var(--ink-primary);
+  scroll-behavior: smooth;
+}
+
+.dark-mode {
+  background-color: var(--charcoal-bg);
+  color: #F4F1E8;
+}
+
+.font-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-chinese {
+  font-family: 'Noto Serif SC', 'Cormorant Garamond', serif;
+}
+
+.surface-card {
+  background: var(--ivory-card);
+  border: 1px solid var(--border-light);
+  box-shadow: 0 12px 32px -18px rgba(27, 67, 50, 0.16), 0 1px 2px rgba(27, 67, 50, 0.04);
+}
+
+.dark-mode .surface-card {
+  background: var(--charcoal-surface);
+  border: 1px solid var(--border-dark);
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.55);
+}
+
+.surface-elevated {
+  background: rgba(252, 251, 247, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-light);
+}
+
+.dark-mode .surface-elevated {
+  background: rgba(24, 35, 30, 0.86);
+  border: 1px solid var(--border-dark);
+}
+
+/* Custom meditative range sliders */
+input[type='range'].taichi-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(45, 106, 79, 0.22);
+  outline: none;
+}
+
+.dark-mode input[type='range'].taichi-slider {
+  background: rgba(198, 161, 91, 0.25);
+}
+
+input[type='range'].taichi-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #2D6A4F;
+  border: 2px solid #C6A15B;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type='range'].taichi-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+/* Subtle paper/stone grain overlay for tactile warmth */
+.tactile-bg {
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(45, 106, 79, 0.08), transparent 44%),
+    radial-gradient(circle at 88% 16%, rgba(198, 161, 91, 0.09), transparent 40%);
+}
+
+.dark-mode .tactile-bg {
+  background-image:
+    radial-gradient(circle at 15% 12%, rgba(45, 106, 79, 0.22), transparent 48%),
+    radial-gradient(circle at 86% 18%, rgba(198, 161, 91, 0.11), transparent 42%);
+}
+
+/* Clean scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(45, 106, 79, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
