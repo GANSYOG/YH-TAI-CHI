@@ -20,6 +20,7 @@ import {
   signOutPractitioner,
 } from '../firebase';
 import { CANONICAL_MOVEMENTS } from '../data/movements';
+import { apiUrl } from '../utils/api';
 import { calculateSessionXp, formatDateKey } from '../utils/gamification';
 import {
   deletePendingOfflineSession,
@@ -157,7 +158,7 @@ export const TaiChiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Register PWA service worker
   useEffect(() => {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   }, []);
 
@@ -195,7 +196,7 @@ export const TaiChiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Load published curriculum updates from server API for all visitors (falls back seamlessly to CANONICAL_MOVEMENTS)
   useEffect(() => {
-    fetch('/api/movements')
+    fetch(apiUrl('/api/movements'))
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data?.movements?.length) return;
@@ -448,7 +449,7 @@ export const TaiChiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
     ): Promise<{ xpEarned: number }> => {
       const idToken = await currentUser.getIdToken();
-      const resp = await fetch('/api/sessions', {
+      const resp = await fetch(apiUrl('/api/sessions'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -605,7 +606,7 @@ export const TaiChiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
       try {
         const idToken = await current.getIdToken();
-        const resp = await fetch('/api/leaderboard/opt-in', {
+        const resp = await fetch(apiUrl('/api/leaderboard/opt-in'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -709,7 +710,7 @@ export const TaiChiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const current = auth.currentUser;
       if (!current) return { ok: false, error: 'Sign in with an admin account first.' };
       const idToken = await current.getIdToken();
-      const resp = await fetch('/api/admin/movements', {
+      const resp = await fetch(apiUrl('/api/admin/movements'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -735,7 +736,7 @@ export const TaiChiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const current = auth.currentUser;
     if (!current) return { ok: false, error: 'Sign in with an admin account first.' };
     const idToken = await current.getIdToken();
-    const resp = await fetch('/api/admin/seed-movements', {
+    const resp = await fetch(apiUrl('/api/admin/seed-movements'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

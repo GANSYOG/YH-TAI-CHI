@@ -1,5 +1,5 @@
-const CACHE_NAME = 'taichi-flow-v1';
-const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+const CACHE_NAME = 'taichi-flow-v2';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -20,7 +20,12 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.pathname.startsWith('/api/') || url.hostname.includes('googleapis.com') || url.hostname.includes('firebase')) {
+  if (
+    url.origin !== self.location.origin ||
+    url.pathname.includes('/api/') ||
+    url.hostname.includes('googleapis.com') ||
+    url.hostname.includes('firebase')
+  ) {
     return;
   }
 
@@ -34,7 +39,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => cached || caches.match('/index.html'));
+        .catch(() => cached || caches.match('./index.html'));
       return cached || networkFetch;
     })
   );

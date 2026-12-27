@@ -20,6 +20,7 @@ import {
 import { useTaiChi } from '../context/TaiChiContext';
 import { audioEngine } from '../audio/TaiChiAudioEngine';
 import { getLevelInfo, PRACTICE_GOALS } from '../utils/gamification';
+import { apiUrl } from '../utils/api';
 import type { CoachLanguage, TaiChiMovement } from '../types';
 
 interface CoachMessage {
@@ -90,7 +91,7 @@ export const CoachScreen: React.FC = () => {
     setInput('');
     setLoading(true);
     try {
-      const resp = await fetch('/api/coach', {
+      const resp = await fetch(apiUrl('/api/coach'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
