@@ -22,6 +22,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { useTaiChi } from '../context/TaiChiContext';
+import { getPageUrl } from '../utils/navigation';
 import type { AppScreen } from '../types';
 
 const NAV_ITEMS: { id: AppScreen; label: string; icon: React.ComponentType<{ className?: string }>; mobilePrimary?: boolean }[] = [
@@ -45,7 +46,6 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
     signIn,
     signOut,
     screen,
-    setScreen,
     themeMode,
     setThemeMode,
     audioPlaying,
@@ -64,9 +64,8 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
           isDark ? 'border-[#C6A15B]/15 bg-[#131D19]/95' : 'border-[#1B4332]/10 bg-[#FCFBF7]/92'
         } backdrop-blur-md`}
       >
-        <button
-          type="button"
-          onClick={() => setScreen('welcome')}
+        <a
+          href={getPageUrl('welcome')}
           className="mb-6 flex items-center gap-3 rounded-xl p-1.5 text-left transition hover:opacity-90"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4332] text-[#C6A15B] shadow-md">
@@ -78,18 +77,18 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
             </div>
             <div className="text-[11px] tracking-wider uppercase opacity-65">Personal Tai Chi Coach</div>
           </div>
-        </button>
+        </a>
 
         <nav className="flex-1 space-y-1 overflow-y-auto pr-1" aria-label="Primary Navigation">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = screen === item.id || (item.id === 'library' && screen === 'lesson');
             return (
-              <button
+              <a
                 key={item.id}
                 id={`nav-${item.id}`}
-                type="button"
-                onClick={() => setScreen(item.id)}
+                href={getPageUrl(item.id)}
+                aria-current={active ? 'page' : undefined}
                 className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                   active
                     ? 'bg-[#2D6A4F] text-[#F7F4EC] shadow-sm'
@@ -100,15 +99,15 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
               >
                 <Icon className={`h-4 w-4 ${active ? 'text-[#C6A15B]' : 'opacity-75'}`} />
                 <span>{item.label}</span>
-              </button>
+              </a>
             );
           })}
 
           {isAdmin && (
-            <button
+            <a
               id="nav-admin"
-              type="button"
-              onClick={() => setScreen('admin')}
+              href={getPageUrl('admin')}
+              aria-current={screen === 'admin' ? 'page' : undefined}
               className={`mt-2 flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                 screen === 'admin'
                   ? 'bg-[#C6A15B] text-[#111916]'
@@ -119,7 +118,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
             >
               <Shield className="h-4 w-4" />
               <span>Admin CMS</span>
-            </button>
+            </a>
           )}
         </nav>
 
@@ -191,14 +190,14 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
           isDark ? 'border-[#C6A15B]/15 bg-[#111916]/90' : 'border-[#1B4332]/10 bg-[#F7F4EC]/90'
         }`}
       >
-        <button type="button" onClick={() => setScreen('dashboard')} className="flex items-center gap-2.5">
+        <a href={getPageUrl('dashboard')} className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1B4332] text-[#C6A15B]">
             <span className="font-chinese text-base">太</span>
           </div>
           <span className="font-display text-lg font-bold tracking-wide text-[#2D6A4F] dark:text-[#F4F1E8]">
             TAICHI FLOW
           </span>
-        </button>
+        </a>
 
         <div className="flex items-center gap-1.5">
           <button
@@ -217,14 +216,13 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
           >
             {isDark ? <Sun className="h-4 w-4 text-[#C6A15B]" /> : <Moon className="h-4 w-4 text-[#1B4332]" />}
           </button>
-          <button
-            type="button"
-            onClick={() => setScreen('profile')}
+          <a
+            href={getPageUrl('profile')}
             aria-label="Profile and settings"
             className="rounded-lg bg-black/5 p-2 dark:bg-white/10"
           >
             <Settings className="h-4 w-4" />
-          </button>
+          </a>
         </div>
       </header>
 
@@ -254,10 +252,9 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
               ...(isAdmin ? [['admin', 'Admin CMS']] : []),
             ] as [AppScreen, string][]
           ).map(([id, label]) => (
-            <button
+            <a
               key={id}
-              type="button"
-              onClick={() => setScreen(id)}
+              href={getPageUrl(id)}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 screen === id
                   ? 'bg-[#2D6A4F] text-[#F7F4EC]'
@@ -267,7 +264,7 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
               }`}
             >
               {label}
-            </button>
+            </a>
           ))}
         </div>
 
@@ -285,17 +282,17 @@ export const NavigationShell: React.FC<{ children: React.ReactNode }> = ({ child
           const Icon = item.icon;
           const active = screen === item.id || (item.id === 'library' && screen === 'lesson');
           return (
-            <button
+            <a
               key={item.id}
-              type="button"
-              onClick={() => setScreen(item.id)}
+              href={getPageUrl(item.id)}
+              aria-current={active ? 'page' : undefined}
               className={`flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1 text-[11px] font-medium transition ${
                 active ? 'text-[#2D6A4F] dark:text-[#C6A15B]' : 'opacity-65'
               }`}
             >
               <Icon className="h-5 w-5" />
               <span>{item.label.split(' ')[0]}</span>
-            </button>
+            </a>
           );
         })}
       </nav>

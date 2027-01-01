@@ -22,6 +22,7 @@ import {
 import { CANONICAL_MOVEMENTS } from '../data/movements';
 import { apiUrl } from '../utils/api';
 import { calculateSessionXp, formatDateKey } from '../utils/gamification';
+import { getInitialScreenFromDocument, getMovementIdFromUrl, getPageUrl } from '../utils/navigation';
 import {
   deletePendingOfflineSession,
   getOfflineMovements,
@@ -126,8 +127,8 @@ export const TaiChiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [authReady, setAuthReady] = useState(false);
   const [authBanner, setAuthBanner] = useState<AuthBannerState | null>(null);
 
-  const [screen, setScreen] = useState<AppScreen>('dashboard');
-  const [activeMovementId, setActiveMovementId] = useState<string>('yang-01');
+  const [screen] = useState<AppScreen>(() => getInitialScreenFromDocument());
+  const [activeMovementId] = useState<string>(() => getMovementIdFromUrl('yang-01'));
 
   const [movements, setMovements] = useState<TaiChiMovement[]>(CANONICAL_MOVEMENTS);
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -155,10 +156,11 @@ export const TaiChiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }, 3600);
   }, []);
 
-  // Register PWA service worker
+  // Register PWA service worker at app root scope
   useEffect(() => {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      const base = import.meta.env.BASE_URL || '/';
+      navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {});
     }
   }, []);
 
@@ -750,14 +752,16 @@ export const TaiChiProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return { ok: true, count: data.count };
   }, [showToast]);
 
+  const setScreen = useCallback((nextScreen: AppScreen) => {
+    window.location.assign(getPageUrl(nextScreen));
+  }, []);
+
   const openLesson = useCallback((movementId: string) => {
-    setActiveMovementId(movementId);
-    setScreen('lesson');
+    window.location.assign(getPageUrl('lesson', { id: movementId }));
   }, []);
 
   const openStudio = useCallback((movementId: string) => {
-    setActiveMovementId(movementId);
-    setScreen('studio');
+    window.location.assign(getPageUrl('studio', { id: movementId }));
   }, []);
 
   const isAdmin = useMemo(() => {
